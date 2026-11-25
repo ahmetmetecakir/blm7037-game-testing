@@ -7,12 +7,12 @@
 
 ---
 
-## 0. Başlamadan Önce (2 Komut)
+## 0. Başlamadan Önce (Branch Zaten Hazır!)
 
 ```bash
-git checkout main
-git pull origin main
-git checkout -b feat/functional-tests
+git fetch origin
+git checkout feat/functional-tests
+git pull
 ```
 
 **Zaten hazır olanlar (`main`'de 0 hata ile doğrulandı — bunlara dokunmana gerek yok):**

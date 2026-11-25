@@ -80,22 +80,22 @@ Proje **2 ana deney** üzerine kurulu olup iş yükü çakışmayacak şekilde i
 Unity projelerinde *merge conflict* ve bozulma yaşamamak için (insan ve AI/MCP dahil) şu **5 altın kurala** uyalım:
 
 1. **Aynı Unity sürümü:** İkimiz de tam olarak **Unity 6.6 (`6000.6.7f1`)** kullanalım.
-2. **Kendi branch'inde çalış (`main`'e doğrudan yazma):** Seçtiğin role göre branch aç, işin bitince GitHub üzerinden `main`'e Pull Request (PR) aç:
+2. **Kendi branch'inde çalış (`main`'e doğrudan yazma):** Her iki rolün branch'i GitHub'da **zaten hazır açılmıştır**. Yeni branch açmak yerine seçtiğin role göre doğrudan mevcut branch'e geç, işin bitince GitHub üzerinden `main`'e Pull Request (PR) aç:
    ```bash
-   git checkout main
-   git pull origin main
-   git checkout -b feat/functional-tests   # veya feat/perf-pooling-grid
+   git fetch origin
+   git checkout feat/functional-tests   # veya feat/perf-pooling-grid
+   git pull
    ```
    ```bash
    git add .
    git commit -m "feat(tests): add movement and collision PlayMode tests"
-   git push -u origin feat/functional-tests
+   git push
    ```
 3. **Orijinal oyun sahnelerini kaydetme (`Ctrl+S` yok!):** `Initialization.unity`, `MainMenu.unity`, `Game.unity` ve `GamePlay.unity` sahnelerini oynayıp inceleyebilirsin; ancak Unity kapatırken/sahne değiştirirken *"Save?"* diye sorarsa **Don't Save** de.
    - Otomatik işlevsel testler (`EditMode` / `PlayMode`) yeni `.unity` sahnesi gerektirmez; C# kodundan geçici test nesneleri/sahnesi kurar.
    - Performans testleri ayrı izole `BenchmarkArena.unity` sahnesini veya kodla oluşturulan sahneyi kullanır.
 4. **Ortak yapılandırma dosyalarına ve diğer rolün dosyalarına dokunma:**
-   - `Packages/manifest.json`, `ProjectSettings/*` ve tüm `.asmdef`/`.asmref` dosyaları **`main`'de sabitlenmiştir** (haberleşmeden değiştirme).
+   - `Packages/manifest.json`, `ProjectSettings/*` ve tüm `.asmdef`/`.asmref` dosyaları **`main`'de sabitlenmiştir** (haberleşmeden değiştirme). *(Unity açılışta `ProjectSettings/` altında kendisi değişiklik yaparsa commit öncesi `git checkout -- survivors-roguelike-kit/ProjectSettings/` ile temizleyebilirsin.)*
    - **Rol A (Performans)** dosya sınırı: `PoolRuntimeSO.cs`, `EnemySystem.cs`, yeni `SpatialHashGrid.cs`, `Assets/Tests/Performance/*`, `scripts/*`, `analysis/*`.
    - **Rol B (İşlevsel Test)** dosya sınırı: `Assets/Tests/EditMode/*`, `Assets/Tests/PlayMode/*` *(ve kontrollü kusur bayrakları için gerekirse `PlayerMovement.cs`, `PlayerHit.cs`, `LevelManager.cs`, `SaveGame.cs` — `PoolRuntimeSO.cs` ve `EnemySystem.cs` dosyalarına dokunulmaz)*.
 5. **Final performans CSV'leri tek sabit PC'de alınır:** Kodları her iki bilgisayar da geliştirip deneyebilir; rapora girecek final FPS / frame-time / GC CSV ölçümleri (V0 vs. V1 vs. V2) adil karşılaştırma için yalnızca **tek bir sabit bilgisayarda**, prize takılı, Yüksek Performans modunda ve arka plan uygulamaları kapalıyken alınıp `results/` klasörüne eklenir.

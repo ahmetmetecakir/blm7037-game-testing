@@ -40,7 +40,9 @@ Respect the branch and file boundaries below so both teammates can merge cleanly
 
 ## 3. Git & Workflow Rules
 - **Never commit or push** (`git commit`, `git push`) unless the user explicitly asks you to do so.
-- Never develop directly on `main`; work on a feature branch (`feat/perf-pooling-grid` or `feat/functional-tests`).
+- Never develop directly on `main`. Both feature branches **already exist on `origin`** — switch directly to the matching branch instead of creating a duplicate:
+  - Role A: `git fetch origin && git checkout feat/perf-pooling-grid`
+  - Role B: `git fetch origin && git checkout feat/functional-tests`
 - Never commit ignored/local files (`BLM7037 Proje Yönergesi.pdf`, `Library/`, `Temp/`, `Logs/`, `.vscode/`).
 
 ## 4. Unity MCP & Testing Verification

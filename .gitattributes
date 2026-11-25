@@ -1,0 +1,33 @@
+# Normalize line endings across Windows/macOS/Linux
+* text=auto eol=lf
+
+# Code & Unity YAML text files
+*.cs text eol=lf
+*.md text eol=lf
+*.json text eol=lf
+*.asmdef text eol=lf
+*.asmref text eol=lf
+*.unity text eol=lf
+*.prefab text eol=lf
+*.asset text eol=lf
+*.meta text eol=lf
+*.mat text eol=lf
+*.shader text eol=lf
+*.py text eol=lf
+*.ps1 text eol=crlf
+
+# Binary Unity assets (never alter bytes)
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.psd binary
+*.psb binary
+*.tga binary
+*.wav binary
+*.mp3 binary
+*.ogg binary
+*.ttf binary
+*.otf binary
+*.dll binary
+*.fbx binary
+*.pdf binary
