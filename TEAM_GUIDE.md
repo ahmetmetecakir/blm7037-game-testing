@@ -75,30 +75,29 @@ Proje **2 ana deney** üzerine kurulu olup iş yükü çakışmayacak şekilde i
 
 ---
 
-## 5. Git Branch ve Çakışma Önleme Kuralları
+## 5. Git Branch ve Çakışma Önleme — 5 Altın Kural
 
-Unity projelerinde gereksiz *merge conflict* yaşamamak için sadece şu 4 kurala uyalım:
+Unity projelerinde *merge conflict* ve bozulma yaşamamak için (insan ve AI/MCP dahil) şu **5 altın kurala** uyalım:
 
-1. **`main` branch'ine doğrudan geliştirme yapma.** Seçtiğin role göre kendi branch'ini oluşturup orada çalış:
+1. **Aynı Unity sürümü:** İkimiz de tam olarak **Unity 6.6 (`6000.6.7f1`)** kullanalım.
+2. **Kendi branch'inde çalış (`main`'e doğrudan yazma):** Seçtiğin role göre branch aç, işin bitince GitHub üzerinden `main`'e Pull Request (PR) aç:
    ```bash
    git checkout main
    git pull origin main
    git checkout -b feat/functional-tests   # veya feat/perf-pooling-grid
    ```
-2. **Orijinal oyun sahnelerine (`Game.unity`, `MainMenu.unity`, `Initialization.unity`) dokunma.**  
-   - Performans testleri izole `BenchmarkArena.unity` sahnesinde çalışır.
-   - İşlevsel PlayMode testleri kendi test sahnesinde veya kodla oluşturulan sahnede çalışır.
-3. **`Packages/manifest.json` ve `.asmdef` dosyalarını** ortak haberleşmeden değiştirme (temel test altyapısı kurulduğunda `main`'de sabitlenecektir).
-4. İşin bitince push edip GitHub üzerinden `main`'e Pull Request (PR) aç:
    ```bash
    git add .
    git commit -m "feat(tests): add movement and collision PlayMode tests"
    git push -u origin feat/functional-tests
    ```
-   *(Not: `.gitignore` sayesinde `Library/`, `Temp/`, `Logs/`, `.vscode/` klasörleri otomatik olarak hariç tutulur; hiçbir zaman push edilmez.)*
+3. **Orijinal oyun sahnelerini kaydetme (`Ctrl+S` yok!):** `Initialization.unity`, `MainMenu.unity`, `Game.unity` ve `GamePlay.unity` sahnelerini oynayıp inceleyebilirsin; ancak Unity kapatırken/sahne değiştirirken *"Save?"* diye sorarsa **Don't Save** de.
+   - Otomatik işlevsel testler (`EditMode` / `PlayMode`) yeni `.unity` sahnesi gerektirmez; C# kodundan geçici test nesneleri/sahnesi kurar.
+   - Performans testleri ayrı izole `BenchmarkArena.unity` sahnesini veya kodla oluşturulan sahneyi kullanır.
+4. **Ortak yapılandırma dosyalarına ve diğer rolün dosyalarına dokunma:**
+   - `Packages/manifest.json`, `ProjectSettings/*` ve tüm `.asmdef`/`.asmref` dosyaları **`main`'de sabitlenmiştir** (haberleşmeden değiştirme).
+   - **Rol A (Performans)** dosya sınırı: `PoolRuntimeSO.cs`, `EnemySystem.cs`, yeni `SpatialHashGrid.cs`, `Assets/Tests/Performance/*`, `scripts/*`, `analysis/*`.
+   - **Rol B (İşlevsel Test)** dosya sınırı: `Assets/Tests/EditMode/*`, `Assets/Tests/PlayMode/*` *(ve kontrollü kusur bayrakları için gerekirse `PlayerMovement.cs`, `PlayerHit.cs`, `LevelManager.cs`, `SaveGame.cs` — `PoolRuntimeSO.cs` ve `EnemySystem.cs` dosyalarına dokunulmaz)*.
+5. **Final performans CSV'leri tek sabit PC'de alınır:** Kodları her iki bilgisayar da geliştirip deneyebilir; rapora girecek final FPS / frame-time / GC CSV ölçümleri (V0 vs. V1 vs. V2) adil karşılaştırma için yalnızca **tek bir sabit bilgisayarda**, prize takılı, Yüksek Performans modunda ve arka plan uygulamaları kapalıyken alınıp `results/` klasörüne eklenir.
 
----
-
-## 6. Final Performans Ölçümü Kuralı
-
-Performans scriptlerini her iki bilgisayar da geliştirip deneyebilir; **ancak rapora girecek final CSV ölçümleri** (V0 vs. V1 vs. V2) adil karşılaştırma için **tek bir sabit bilgisayarda**, prize takılı, Yüksek Performans modunda ve arka plan uygulamaları kapalıyken alınır ve `results/` klasörüne commit edilir.
+*(Not: `.gitignore` sayesinde `Library/`, `Temp/`, `Logs/`, `.vscode/` klasörleri otomatik olarak hariç tutulur; hiçbir zaman push edilmez. AI/MCP ajanları için kurallar ayrıca repo kökündeki [`AGENTS.md`](AGENTS.md) dosyasında yer alır.)*
