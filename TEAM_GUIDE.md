@@ -69,8 +69,8 @@ Proje **2 ana deney** üzerine kurulu olup iş yükü çakışmayacak şekilde i
 
 | Rol (Esnek) | Önerilen Branch | Ana Dosyalar & Kapsam |
 | :--- | :--- | :--- |
-| **Rol A — Performans & Optimizasyon (AS2)** | `feat/perf-pooling-grid` | `PoolRuntimeSO.cs` (V0 pooling kapatma/açma + `IPoolR` cache), `EnemySystem.cs` + yeni `SpatialHashGrid.cs` (V2), `Assets/Tests/Performance/*`, `BenchmarkArena.unity`, tek sabit PC'de 27 performans koşumu (100/300/600 düşman × 3 tekrar) |
-| **Rol B — İşlevsel Testler & Manuel Baseline (AS1)** | `feat/functional-tests` | `Assets/Tests/EditMode/*` ve `Assets/Tests/PlayMode/*` altında 16–20 otomatik işlevsel test (hareket, çarpışma/hasar, skor/XP, kayıt/yükleme + doğal bug testleri), ~15 dk kör manuel baseline yürütmesi, flakiness (5 tekrar) kaydı |
+| **Rol A — Performans & Optimizasyon (AS2)** | `feat/perf-pooling-grid` | Esnek başlangıç rehberi: **[`docs/PERFORMANCE_PLAN.md`](docs/PERFORMANCE_PLAN.md)** (`PoolRuntimeSO.cs`, `EnemySystem.cs`, `SpatialHashGrid.cs`, `Assets/Tests/Performance/*`) |
+| **Rol B — İşlevsel Testler & Manuel Baseline (AS1)** | `feat/functional-tests` | Esnek başlangıç rehberi: **[`docs/FUNCTIONAL_TEST_PLAN.md`](docs/FUNCTIONAL_TEST_PLAN.md)** (`Assets/Tests/EditMode/*` & `PlayMode/*`, seeded bugs, manuel baseline) |
 | **Ortak** | `main` | Python analiz scripti (`analysis/`), literatür taraması (≥6 kaynak, ≥3'ü son 5 yıldan), 6–7 sayfa Türkçe teknik rapor (`report/`), 10 dk sunum |
 
 ---
@@ -99,5 +99,7 @@ Unity projelerinde *merge conflict* ve bozulma yaşamamak için (insan ve AI/MCP
    - **Rol A (Performans)** dosya sınırı: `PoolRuntimeSO.cs`, `EnemySystem.cs`, yeni `SpatialHashGrid.cs`, `Assets/Tests/Performance/*`, `scripts/*`, `analysis/*`.
    - **Rol B (İşlevsel Test)** dosya sınırı: `Assets/Tests/EditMode/*`, `Assets/Tests/PlayMode/*` *(ve kontrollü kusur bayrakları için gerekirse `PlayerMovement.cs`, `PlayerHit.cs`, `LevelManager.cs`, `SaveGame.cs` — `PoolRuntimeSO.cs` ve `EnemySystem.cs` dosyalarına dokunulmaz)*.
 5. **Final performans CSV'leri tek sabit PC'de alınır:** Kodları her iki bilgisayar da geliştirip deneyebilir; rapora girecek final FPS / frame-time / GC CSV ölçümleri (V0 vs. V1 vs. V2) adil karşılaştırma için yalnızca **tek bir sabit bilgisayarda**, prize takılı, Yüksek Performans modunda ve arka plan uygulamaları kapalıyken alınıp `results/` klasörüne eklenir.
+
+> **Rapor İçin Kısa Hatırlatma (Yapay Zekâ Beyanı):** Yönerge gereği proje raporunda kullanılan AI araçları/modeller, temel istemler ve yapılan insan düzeltmeleri beyan edilmelidir. Geliştirme sırasında hangi aracı/modeli ne için kullandığını kısaca not alman rapor yazarken işimizi çok kolaylaştırır.
 
 *(Not: `.gitignore` sayesinde `Library/`, `Temp/`, `Logs/`, `.vscode/` klasörleri otomatik olarak hariç tutulur; hiçbir zaman push edilmez. AI/MCP ajanları için kurallar ayrıca repo kökündeki [`AGENTS.md`](AGENTS.md) dosyasında yer alır.)*
