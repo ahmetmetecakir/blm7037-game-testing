@@ -1,0 +1,23 @@
+{
+    "name": "RGame.Runtime",
+    "rootNamespace": "RGame",
+    "references": [
+        "DOTween.Modules",
+        "Unity.Addressables",
+        "Unity.InputSystem",
+        "Unity.Localization",
+        "Unity.ResourceManager",
+        "Unity.TextMeshPro",
+        "Unity.VisualScripting.Core",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
