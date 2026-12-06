@@ -1,0 +1,27 @@
+{
+    "modes": [
+        "V0_NoPool",
+        "V1_Original",
+        "V2_PoolAndGrid"
+    ],
+    "enemyCounts": [
+        100,
+        300,
+        600
+    ],
+    "seeds": [
+        42,
+        101,
+        202
+    ],
+    "warmupSeconds": 2.0,
+    "measureSeconds": 10.0,
+    "queriesPerFrame": 12,
+    "poolBurstPerFrame": 40,
+    "spatialGridCellSize": 3.0,
+    "queryHalfWidth": 12.0,
+    "queryHalfHeight": 7.0,
+    "microQueryIterations": 200,
+    "microPoolBatchSize": 25,
+    "microPoolCycles": 20
+}

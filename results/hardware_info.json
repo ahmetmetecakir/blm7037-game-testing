@@ -1,0 +1,19 @@
+{
+    "timestampUtc": "2026-12-06T11:23:54.3438410Z",
+    "unityVersion": "6000.6.7f1",
+    "platform": "WindowsEditor",
+    "operatingSystem": "Windows 11  (10.0.26300)",
+    "deviceModel": "TULPAR T5 V21.7 (MONSTER)",
+    "processorType": "11th Gen Intel(R) Core(TM) i7-11800H @ 2.30GHz",
+    "processorCount": 16,
+    "systemMemorySizeMb": 32509,
+    "graphicsDeviceName": "NVIDIA GeForce RTX 3070 Laptop GPU",
+    "graphicsDeviceType": "Direct3D11",
+    "graphicsMemorySizeMb": 8018,
+    "screenWidth": 1321,
+    "screenHeight": 652,
+    "vSyncCount": 0,
+    "targetFrameRate": -1,
+    "isBatchMode": false,
+    "scriptingBackend": "Mono"
+}

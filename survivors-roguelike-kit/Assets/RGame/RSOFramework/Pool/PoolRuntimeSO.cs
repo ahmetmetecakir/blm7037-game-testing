@@ -11,11 +11,15 @@ namespace RGame.Framework
     {
         [Tooltip("Define pool configurations for different prefabs")]
         [SerializeField] private List<PoolDefinition> _poolDefinitions = new List<PoolDefinition>();
-        
+
+        [NonSerialized] public bool UsePooling = true;
+        [NonSerialized] public bool UseCachedPoolInterface = false;
+
         private readonly Dictionary<string, SolePool> _poolConfigs = new Dictionary<string, SolePool>();
         private readonly Dictionary<string, Queue<GameObject>> _pooledObjects = new Dictionary<string, Queue<GameObject>>();
         private readonly Dictionary<string, Transform> _poolContainers = new Dictionary<string, Transform>();
         private readonly Dictionary<string, HashSet<GameObject>> _activeObjects = new Dictionary<string, HashSet<GameObject>>();
+        private readonly Dictionary<GameObject, IPoolR> _poolInterfaceCache = new Dictionary<GameObject, IPoolR>();
         
         private Transform _rootTransform;
         private bool _isInitialized;
@@ -26,6 +30,7 @@ namespace RGame.Framework
             _pooledObjects.Clear();
             _poolContainers.Clear();
             _activeObjects.Clear();
+            _poolInterfaceCache.Clear();
             _rootTransform = null;
             _isInitialized = false;
         }
@@ -77,9 +82,16 @@ namespace RGame.Framework
         
         private void PreloadObjects(string key, SolePool pool)
         {
+            if (!UsePooling)
+                return;
+
             for (int i = 0; i < pool.PreloadAmount; i++)
             {
-                CreatePooledObject(key, pool.Prefab);
+                GameObject obj = CreatePooledObject(key, pool.Prefab);
+                if (obj != null)
+                {
+                    _pooledObjects[key].Enqueue(obj);
+                }
             }
         }
 
@@ -91,7 +103,13 @@ namespace RGame.Framework
             if (!ValidatePoolExists(key))
                 return null;
             
-            GameObject obj = GetObjectFromPool(key);
+            GameObject obj = UsePooling
+                ? GetObjectFromPool(key)
+                : CreateDirectObject(key, _poolConfigs[key].Prefab);
+
+            if (obj == null)
+                return null;
+
             ActivateObject(obj, key);
             _activeObjects[key].Add(obj);
             
@@ -102,21 +120,37 @@ namespace RGame.Framework
         {
             if (!EnsureInitialized())
                 return;
-            
-            string key = obj.GetComponent<IPoolR>().Key;
+
+            if (obj == null)
+            {
+                Debug.LogError($"[{nameof(PoolRuntimeSO)}] Cannot return null object to pool");
+                return;
+            }
+
+            IPoolR poolable = GetPoolInterface(obj);
+            if (poolable == null)
+            {
+                Debug.LogError($"[{nameof(PoolRuntimeSO)}] Object '{obj.name}' does not implement {nameof(IPoolR)}");
+                return;
+            }
+
+            string key = poolable.Key;
             
             if (!ValidatePoolExists(key))
                 return;
             
-            if (obj == null)
-            {
-                Debug.LogError($"[{nameof(PoolRuntimeSO)}] Cannot return null object to pool '{key}'");
-                return;
-            }
-            
             _activeObjects[key].Remove(obj);
-            DeactivateObject(obj, key);
-            ReturnObjectToPool(obj, key);
+            DeactivateObject(obj, poolable);
+
+            if (UsePooling)
+            {
+                ReturnObjectToPool(obj, key);
+            }
+            else
+            {
+                _poolInterfaceCache.Remove(obj);
+                DestroyObject(obj);
+            }
         }
 
         public void RecycleAll(string key)
@@ -205,13 +239,23 @@ namespace RGame.Framework
                 GameObject obj = _pooledObjects[key].Dequeue();
                 if (obj != null)
                 {
-                    Destroy(obj);
+                    _poolInterfaceCache.Remove(obj);
+                    DestroyObject(obj);
+                }
+            }
+
+            foreach (GameObject activeObj in _activeObjects[key])
+            {
+                if (activeObj != null)
+                {
+                    _poolInterfaceCache.Remove(activeObj);
+                    DestroyObject(activeObj);
                 }
             }
             
             if (_poolContainers[key] != null)
             {
-                Destroy(_poolContainers[key].gameObject);
+                DestroyObject(_poolContainers[key].gameObject);
             }
             
             _poolConfigs.Remove(key);
@@ -238,6 +282,26 @@ namespace RGame.Framework
             return obj;
         }
         
+        private GameObject CreateDirectObject(string key, GameObject prefab)
+        {
+            if (!ValidateObjectContainIPoolR(prefab))
+            {
+                return null;
+            }
+
+            GameObject obj = Instantiate(prefab, _poolContainers[key], true);
+            IPoolR poolable = obj.GetComponent<IPoolR>();
+            poolable.Key = key;
+
+            if (UseCachedPoolInterface)
+            {
+                _poolInterfaceCache[obj] = poolable;
+            }
+
+            obj.name = $"{prefab.name}_Direct";
+            return obj;
+        }
+
         private GameObject CreatePooledObject(string key, GameObject prefab)
         {
             if (!ValidateObjectContainIPoolR(prefab))
@@ -246,7 +310,14 @@ namespace RGame.Framework
             }
             
             GameObject obj = Instantiate(prefab, _poolContainers[key], true);
-            obj.GetComponent<IPoolR>().Key = key;
+            IPoolR poolable = obj.GetComponent<IPoolR>();
+            poolable.Key = key;
+
+            if (UseCachedPoolInterface)
+            {
+                _poolInterfaceCache[obj] = poolable;
+            }
+
             obj.name = $"{prefab.name}_Pooled";
             obj.SetActive(false);
             
@@ -256,12 +327,12 @@ namespace RGame.Framework
         private void ActivateObject(GameObject obj, string key)
         {
             obj.SetActive(true);
-            obj.GetComponent<IPoolR>().Request();
+            GetPoolInterface(obj)?.Request();
         }
         
-        private void DeactivateObject(GameObject obj, string key)
+        private void DeactivateObject(GameObject obj, IPoolR poolable)
         {
-            obj.GetComponent<IPoolR>().Return();
+            poolable?.Return();
             obj.SetActive(false);
         }
         
@@ -269,11 +340,43 @@ namespace RGame.Framework
         {
             try
             {
-                obj.transform.SetParent(_poolContainers[key]);
+                if (obj.transform.parent != _poolContainers[key])
+                {
+                    obj.transform.SetParent(_poolContainers[key]);
+                }
+
                 _pooledObjects[key].Enqueue(obj);
             }
             catch
             {
+            }
+        }
+
+        private IPoolR GetPoolInterface(GameObject obj)
+        {
+            if (UseCachedPoolInterface && _poolInterfaceCache.TryGetValue(obj, out IPoolR cached))
+            {
+                return cached;
+            }
+
+            IPoolR poolable = obj.GetComponent<IPoolR>();
+            if (UseCachedPoolInterface && poolable != null)
+            {
+                _poolInterfaceCache[obj] = poolable;
+            }
+
+            return poolable;
+        }
+
+        private static void DestroyObject(GameObject obj)
+        {
+            if (Application.isPlaying)
+            {
+                Destroy(obj);
+            }
+            else
+            {
+                DestroyImmediate(obj);
             }
         }
         

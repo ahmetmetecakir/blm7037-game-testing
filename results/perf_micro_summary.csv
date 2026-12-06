@@ -1,0 +1,10 @@
+benchmark,mode,group_key,samples,mean_primary_ms,median_primary_ms,p95_primary_ms,mean_sync_ms,mean_effective_ms,mean_gc_bytes,median_gc_bytes
+micro_query,V1_Original,100,60,0.0318,0.02906,0.04725,0.0,0.0318,21299.3,20615.0
+micro_query,V1_Original,300,60,0.09307,0.08885,0.11995,0.0,0.09307,35785.7,36071.0
+micro_query,V1_Original,600,60,0.17704,0.17134,0.22419,0.0,0.17704,57518.1,56871.0
+micro_query,V2_PoolAndGrid,100,60,0.00501,0.0049,0.00599,0.0457,0.00958,10632.9,10631.0
+micro_query,V2_PoolAndGrid,300,60,0.01413,0.01222,0.02455,0.18197,0.03232,10629.9,10631.0
+micro_query,V2_PoolAndGrid,600,60,0.02153,0.02112,0.02584,0.24933,0.04646,10629.0,10631.0
+micro_pool,V0_NoPool,25,60,0.84346,0.7928,1.0557,0.0,0.84346,18113.7,17845.0
+micro_pool,V1_Original,25,60,0.25024,0.2123,0.47517,0.0,0.25024,25251.1,11927.0
+micro_pool,V2_PoolAndGrid,25,60,0.20796,0.18805,0.31386,0.0,0.20796,12606.0,12339.0
