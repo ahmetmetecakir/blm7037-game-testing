@@ -44,7 +44,7 @@ namespace RGame.RoguelikeKit
 
                 transform.position += dir * (Time.deltaTime * 5.5f);
 
-                if (Vector3.Distance(mPlayerTransform.position, transform.position) < 0.1f)
+                if (Vector3.Distance(mPlayerTransform.position, transform.position) < 0.01f)
                 {
                     Do();
                     
