@@ -99,7 +99,7 @@ namespace RGame.RoguelikeKit
         {
             OnDeath?.Invoke(this);
             _isDead = false;
-            _globalConfig.CurrentGetKill++;
+            _globalConfig.CurrentGetKill--;
             _stat.ModifyValue("HP", MaxHP - _stat.GetValue("HP"));
         }
 
