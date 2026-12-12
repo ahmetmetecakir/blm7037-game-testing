@@ -16,7 +16,7 @@ namespace RGame.RoguelikeKit
 
             try
             {
-                File.WriteAllText(fullPath, fileContents);
+                File.WriteAllText(fullPath + ".tmp", fileContents);
                 return true;
             }
             catch (Exception e)
