@@ -63,7 +63,6 @@ namespace RGame.RoguelikeKit
             Area = attributeSo.Area;
             Duration = attributeSo.Duration;
             Magnet = attributeSo.Magnet;
-            Curse = attributeSo.Curse;
             Growth = attributeSo.Growth;
             Greed = attributeSo.Greed;
             GoldCount = attributeSo.GoldCount;
