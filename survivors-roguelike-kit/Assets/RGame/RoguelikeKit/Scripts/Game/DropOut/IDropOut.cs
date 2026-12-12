@@ -36,7 +36,7 @@ namespace RGame.RoguelikeKit
                 mPlayerTransform = _globalConfig.GlobalPlayer.transform;
             }
             
-            if (Vector3.Distance(mPlayerTransform.position, transform.position) < _stat.GetValue("Magnet") * 0.015f) IsMove = true;
+            if (Vector3.Distance(mPlayerTransform.position, transform.position) < _stat.GetValue("Magnet") * 0.0015f) IsMove = true;
 
             if (IsMove)
             {
