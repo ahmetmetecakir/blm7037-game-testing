@@ -47,7 +47,7 @@ namespace RGame.RoguelikeKit
             var go = poolRuntimeSo.Request("DamagePopup");
             go.GetComponent<DamagePopup>().Show(transform.position,damage);
             
-            if (_selfStat.GetValue("HP") <= 0)
+            if (_selfStat.GetValue("HP") < 0)
             {
                 _isDead = true;
                 OnDeath?.Invoke();
