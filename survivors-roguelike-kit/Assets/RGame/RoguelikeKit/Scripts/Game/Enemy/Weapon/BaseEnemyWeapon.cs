@@ -35,7 +35,7 @@ namespace RGame.RoguelikeKit
 
             if (_isPlayerInRange && _attackTimer <= 0f && _stat != null)
             {
-                _attackTimer = _stat.GetValue("AttackCD") * 0.01f;
+                _attackTimer = _stat.GetValue("AttackCD") * 0.001f;
                 PerformAttack();
             }
         }
