@@ -158,6 +158,10 @@ namespace GameTests.Performance
         private const int MicroPoolCycles = 20;
         private const float ArenaHalfX = 28f;
         private const float ArenaHalfY = 18f;
+        private const double RegressionBudgetP99Ms = 16.67;
+        private const double RegressionBudgetMeanGcKb = 20.0;
+        private const float RegressionGateWarmupSeconds = 1.5f;
+        private const float RegressionGateMeasureSeconds = 4.0f;
 
         private int _savedVSyncCount;
         private int _savedTargetFrameRate;
@@ -235,6 +239,103 @@ namespace GameTests.Performance
                     File.Delete(tempCsv);
                 }
             }
+        }
+
+        [UnityTest, Category("RegressionGate")]
+        public IEnumerator RegressionGate_V2_600Enemies_Passes60FpsAndGcBudget()
+        {
+            var sampleBuffer = new List<FrameSample>(4096);
+            var queryBuffer = new List<BaseEnemy>(16);
+
+            yield return RunMacroScenario(
+                BenchmarkMode.V2_PoolAndGrid,
+                enemyCount: 600,
+                seed: 42,
+                warmupSeconds: RegressionGateWarmupSeconds,
+                measureSeconds: RegressionGateMeasureSeconds,
+                sampleBuffer: sampleBuffer,
+                queryBuffer: queryBuffer);
+
+            Assert.Greater(sampleBuffer.Count, 30, "Regression gate run should capture more than 30 frames.");
+            ComputeP99AndMeanGcKb(sampleBuffer, out double p99Ms, out double meanGcKb);
+
+            UnityEngine.Debug.Log(
+                string.Format(
+                    CultureInfo.InvariantCulture,
+                    "[RegressionGate][V2] frames={0} p99={1:F3}ms (budget<={2:F2}ms) meanGC={3:F2}KB (budget<={4:F1}KB)",
+                    sampleBuffer.Count,
+                    p99Ms,
+                    RegressionBudgetP99Ms,
+                    meanGcKb,
+                    RegressionBudgetMeanGcKb));
+
+            Assert.LessOrEqual(
+                p99Ms,
+                RegressionBudgetP99Ms,
+                $"V2 must stay within 60 FPS p99 frame-time budget ({RegressionBudgetP99Ms:F2} ms), measured {p99Ms:F3} ms.");
+            Assert.LessOrEqual(
+                meanGcKb,
+                RegressionBudgetMeanGcKb,
+                $"V2 must stay within {RegressionBudgetMeanGcKb:F1} KB/frame GC budget, measured {meanGcKb:F2} KB/frame.");
+        }
+
+        [UnityTest, Category("RegressionGate")]
+        public IEnumerator RegressionGate_V0_600Enemies_DetectsBudgetBreach()
+        {
+            var sampleBuffer = new List<FrameSample>(4096);
+            var queryBuffer = new List<BaseEnemy>(16);
+
+            yield return RunMacroScenario(
+                BenchmarkMode.V0_NoPool,
+                enemyCount: 600,
+                seed: 42,
+                warmupSeconds: RegressionGateWarmupSeconds,
+                measureSeconds: RegressionGateMeasureSeconds,
+                sampleBuffer: sampleBuffer,
+                queryBuffer: queryBuffer);
+
+            Assert.Greater(sampleBuffer.Count, 30, "Regression gate baseline run should capture more than 30 frames.");
+            ComputeP99AndMeanGcKb(sampleBuffer, out double p99Ms, out double meanGcKb);
+
+            UnityEngine.Debug.Log(
+                string.Format(
+                    CultureInfo.InvariantCulture,
+                    "[RegressionGate][V0] frames={0} p99={1:F3}ms (budget<={2:F2}ms) meanGC={3:F2}KB (budget<={4:F1}KB)",
+                    sampleBuffer.Count,
+                    p99Ms,
+                    RegressionBudgetP99Ms,
+                    meanGcKb,
+                    RegressionBudgetMeanGcKb));
+
+            bool breachedBudget = p99Ms > RegressionBudgetP99Ms || meanGcKb > RegressionBudgetMeanGcKb;
+            Assert.IsTrue(
+                breachedBudget,
+                $"Regression gate must detect a budget breach on unoptimized V0_NoPool at 600 enemies (p99={p99Ms:F3} ms, GC={meanGcKb:F2} KB/frame).");
+            Assert.Greater(
+                meanGcKb,
+                RegressionBudgetMeanGcKb,
+                $"V0_NoPool at 600 enemies must exceed the {RegressionBudgetMeanGcKb:F1} KB/frame GC budget, measured {meanGcKb:F2} KB/frame.");
+        }
+
+        private static void ComputeP99AndMeanGcKb(List<FrameSample> samples, out double p99Ms, out double meanGcKb)
+        {
+            int count = samples.Count;
+            var frameTimes = new double[count];
+            double totalGcBytes = 0.0;
+
+            for (int i = 0; i < count; i++)
+            {
+                frameTimes[i] = samples[i].FrameTimeMs;
+                totalGcBytes += samples[i].GcAllocBytes;
+            }
+
+            Array.Sort(frameTimes);
+            double rank = 0.99 * (count - 1);
+            int lower = (int)Math.Floor(rank);
+            int upper = (int)Math.Ceiling(rank);
+            double weight = rank - lower;
+            p99Ms = frameTimes[lower] + (frameTimes[upper] - frameTimes[lower]) * weight;
+            meanGcKb = (totalGcBytes / count) / 1024.0;
         }
 
         [UnityTest, Category("BenchmarkMicro")]

@@ -1,6 +1,6 @@
 param(
     [string]$UnityPath = "C:\Program Files\Unity\Hub\Editor\6000.6.7f1\Editor\Unity.exe",
-    [string]$Category = "Equivalence;BenchmarkMicro;BenchmarkMacro",
+    [string]$Category = "Equivalence;BenchmarkSmoke;RegressionGate;BenchmarkMicro;BenchmarkMacro",
     [switch]$SkipAnalysis
 )
 
@@ -23,11 +23,11 @@ if (-not (Test-Path $ProjectPath)) {
     exit 1
 }
 
-$runningUnity = Get-Process -Name "Unity" -ErrorAction SilentlyContinue
-if ($runningUnity) {
-    Write-Warning "An interactive Unity Editor process is currently running (PID(s): $($runningUnity.Id -join ', '))."
-    Write-Warning "Unity batchmode cannot lock the same Library folder while the Editor is open."
-    Write-Warning "Close the Unity Editor (without saving original .unity scenes) and re-run this script."
+$lockFile = Join-Path $ProjectPath "Temp\UnityLockfile"
+if (Test-Path $lockFile) {
+    Write-Warning "This Unity project appears to be open in an interactive Editor (lockfile found: '$lockFile')."
+    Write-Warning "Unity batchmode cannot lock the same Library folder while this project is open."
+    Write-Warning "Close the Unity Editor for this project (without saving original .unity scenes) and re-run."
     exit 2
 }
 
@@ -55,8 +55,19 @@ $recordedCommand = "`"$UnityPath`" $($unityArgs -join ' ')"
 Write-Host "Running GameTests.Performance (Category: $Category)..." -ForegroundColor Cyan
 Write-Host "Command: $recordedCommand" -ForegroundColor DarkGray
 
-& $UnityPath @unityArgs
-$unityExit = $LASTEXITCODE
+$quotedArgs = @(
+    "-batchmode",
+    "-projectPath", "`"$ProjectPath`"",
+    "-runTests",
+    "-testPlatform", "PlayMode",
+    "-assemblyNames", "GameTests.Performance",
+    "-testCategory", "`"$Category`"",
+    "-testResults", "`"$XmlPath`"",
+    "-logFile", "`"$LogPath`""
+)
+
+$proc = Start-Process -FilePath $UnityPath -ArgumentList $quotedArgs -Wait -PassThru
+$unityExit = $proc.ExitCode
 
 if (Test-Path $XmlPath) {
     try {

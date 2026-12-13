@@ -26,8 +26,6 @@ Bu çalışmada açık kaynak bir Unity 2D *survivors-like* oyunu üzerinde uçt
    - **V0 (Baseline):** Pooling kapalı (`Instantiate`/`Destroy`), Spatial Grid yok
    - **V1 (Orijinal Kit):** Mevcut `PoolRuntimeSO` açık, `EnemySystem` lineer + `Sort()` ($O(N \log N)$)
    - **V2 (Optimize):** İyileştirilmiş Pooling (`IPoolR` önbellekleme) + **Spatial Hash Grid** + Zero-Alloc en yakın düşman sorgusu
-3. **AS3 *(Opsiyonel)* — İşlevsel Eşdeğerlik:**  
-   V0 → V1 → V2 optimizasyonları sırasında otomatik işlevsel test paketi sıfır davranış regresyonunu (%100 pass) doğrulayabilir mi?
 
 ---
 
@@ -38,8 +36,7 @@ blm7037-game-testing/
 ├── survivors-roguelike-kit/   # Unity 6.6 (6000.6.7f1) oyun & UTF test projesi
 ├── scripts/                   # Tek komutluk test ve benchmark çalıştırma betikleri
 ├── analysis/                  # Python veri işleme, Mann-Whitney U / Cliff's Delta ve grafikler
-├── results/                   # Ham NUnit XML, per-frame CSV ölçümleri ve üretilen grafikler
-├── report/                    # Teknik rapor (5-10 sayfa) ve sunum dosyaları
+├── results/                   # Per-frame CSV ölçümleri, istatistik çıktıları ve 6 PNG grafik
 ├── TEAM_GUIDE.md              # Takım içi kurulum, MCP, branch ve iş bölümü rehberi
 ├── LICENSE                    # MIT Lisansı (orijinal atıf korunur)
 └── README.md
@@ -59,13 +56,19 @@ blm7037-game-testing/
 4. Oyunu denemek için `Assets/RGame/RoguelikeKit/Scenes/Initialization.unity` sahnesini açıp **Play**'e basın.
 5. Otomatik testleri çalıştırmak için Unity'de **Window → General → Test Runner** penceresini kullanın.
 
-### 4.2. Performans Deneylerini Tek Komutla Tekrar Çalıştırma (Rol A)
-1. Açık bir Unity Editor penceresi varsa kapatın *(batchmode `Library/` kilidi gerektirir)*.
-2. Tüm eşdeğerlik, mikro ve makro performans benchmarklarını + Python istatistiksel analiz ve 6 grafiği tek komutta çalıştırın:
+### 4.2. Performans Test Otomasyonu ve Tek Komutla Tekrar Çalıştırma (Rol A)
+`GameTests.Performance` derlemesi toplam **12 otomatik PlayMode testi** içerir: `BenchmarkSmoke` (1), `Equivalence` (6 — diferansiyel eşdeğerlik + `Return(null)`), `RegressionGate` (2 — canlı NUnit `p99 ≤ 16.67 ms` & `GC ≤ 20 KB` kapısı), `BenchmarkMicro` (2) ve `BenchmarkMacro` (1 — 27 koşum).
+
+1. Bu proje (`survivors-roguelike-kit`) açık bir Unity Editor penceresindeyse kapatın *(batchmode proje kilidi gerektirir)* veya Unity Test Runner içinden çalıştırın.
+2. Yalnızca hızlı doğrulama kapısını (**9 test**, ~12 sn, mevcut CSV'lere dokunmaz) çalıştırmak için:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts/run_perf_benchmarks.ps1 -Category "Equivalence;BenchmarkSmoke;RegressionGate" -SkipAnalysis
+   ```
+3. Tüm 12 testi (eşdeğerlik, duman, regresyon kapısı, mikro ve 27 makro benchmark) + Python istatistiksel analiz ve 6 grafiği tek komutta çalıştırmak için:
    ```powershell
    powershell -ExecutionPolicy Bypass -File scripts/run_perf_benchmarks.ps1
    ```
-3. Yalnızca mevcut ham CSV'lerden özet tabloları, Mann-Whitney U / Cliff's Delta testlerini ve grafikleri yeniden üretmek için:
+4. Yalnızca mevcut ham CSV'lerden özet tabloları, Mann-Whitney U / Cliff's Delta testlerini ve grafikleri yeniden üretmek için:
    ```bash
    python analysis/analyze_performance.py
    ```
@@ -87,4 +90,4 @@ blm7037-game-testing/
 | **`V1_Original`** *(Orijinal Kit)* | 140.85 | 56.61 | 15.190 | 65.38 | 2.092 | ✅ PASS |
 | **`V2_PoolAndGrid`** *(Optimize)* | **196.13** *(+%62.5)* | **79.47** *(+%62.0)* | **10.609** *(-%40.0)* | **10.94** *(-%85.6)* | **0.530** *(-%75.5)* | ✅ PASS |
 
-Tüm ham veriler, istatistiksel test sonuçları (`results/perf_stats_tests.csv`), 6 PNG grafik (`results/figures/`) ve akademik teknik rapor (`report/BLM7037_Teknik_Rapor.md`) repo içinde yer almaktadır.
+Tüm ham veriler (`results/perf_raw_frames.csv`, `perf_micro_*.csv`), istatistiksel test sonuçları (`results/perf_stats_tests.csv`) ve 6 PNG grafik (`results/figures/`) repo içinde yer almaktadır.
