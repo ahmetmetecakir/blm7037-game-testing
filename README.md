@@ -22,7 +22,7 @@ Bu çalışmada açık kaynak bir Unity 2D *survivors-like* oyunu üzerinde uçt
 1. **AS1 — İşlevsel Otomasyon vs. Manuel Baseline:**  
    Unity Test Framework (EditMode & PlayMode) ile geliştirilen otomatik işlevsel test paketi (hareket, çarpışma/hasar, skor/XP, kayıt/yükleme), 8 kontrollü kusur (*seeded bugs*) ve hedef koddaki doğal kusurlar üzerinde manuel test baseline'ına kıyasla **doğru hata tespit oranı (TP/Recall)**, **yanlış alarm/kararsızlık (FP/Flakiness)** ve **yürütme süresi** açısından nasıl performans gösterir?
 2. **AS2 — Performans Optimizasyonu (V0 vs. V1 vs. V2):**  
-   Aynı sabit donanımda, artan düşman yükleri (**100, 300, 600 düşman**) ve sabit tohumlu tekrarlı koşumlar ($N = 3$, seed: `42, 101, 202`) altında üç mimari konfigürasyonun **ortalama FPS, %1 low FPS, frame-time (p50, p95, p99), Main Thread CPU süresi ve kare başına GC Allocation (KB/frame)** farkları:
+   Aynı sabit donanımda, artan düşman yükleri (**300, 1000, 2000 düşman**) ve sabit tohumlu tekrarlı koşumlar ($N = 3$, seed: `42, 101, 202`) altında üç mimari konfigürasyonun **ortalama FPS, %1 low FPS, frame-time (p50, p95, p99), Main Thread CPU süresi ve kare başına GC Allocation (KB/frame)** farkları:
    - **V0 (Baseline):** Pooling kapalı (`Instantiate`/`Destroy`), Spatial Grid yok
    - **V1 (Orijinal Kit):** Mevcut `PoolRuntimeSO` açık, `EnemySystem` lineer + `Sort()` ($O(N \log N)$)
    - **V2 (Optimize):** İyileştirilmiş Pooling (`IPoolR` önbellekleme) + **Spatial Hash Grid** + Zero-Alloc en yakın düşman sorgusu
@@ -77,17 +77,20 @@ blm7037-game-testing/
 - **Donanım Profili (`results/hardware_info.json`):** Windows 11 (`10.0.26300`), Intel Core i7-11800H @ 2.30 GHz (16 iş parçacığı), 32 GB RAM (`32509 MB`), NVIDIA GeForce RTX 3070 Laptop GPU (`8018 MB`), Direct3D11, Unity `6000.6.7f1` (`WindowsEditor`, Mono), `vSyncCount = 0`, `targetFrameRate = -1`.
 - **Deney Konfigürasyonu (`results/experiment_config.json`):**
   - Konfigürasyonlar: `V0_NoPool`, `V1_Original`, `V2_PoolAndGrid`
-  - Yük Profilleri: `100`, `300`, `600` aktif düşman | Sabit Tohumlar: `42, 101, 202` ($N = 3$)
+  - Yük Profilleri: `300`, `1000`, `2000` aktif düşman | Sabit Tohumlar: `42, 101, 202` ($N = 3$)
   - Süre: `2.0 sn` warm-up + `10.0 sn` ölçüm | `queriesPerFrame = 12`, `poolBurstPerFrame = 40`, `spatialGridCellSize = 3.0`
 
 ---
 
-## 5. Özet Performans Sonuçları (600 Düşman — Makro Oyun Döngüsü)
+## 5. Özet Performans Sonuçları (1000 & 2000 Düşman — Makro Oyun Döngüsü)
 
-| Konfigürasyon | Ort. FPS | %1 Low FPS | p99 Frame-Time (ms) | GC Alloc (KB/kare) | Ort. Sorgu (ms) | 60 FPS Eşiği (`p99 ≤ 16.67 ms`) |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`V0_NoPool`** *(Baseline)* | 120.66 | 49.07 | 17.691 | 75.85 | 2.163 | ❌ FAIL |
-| **`V1_Original`** *(Orijinal Kit)* | 140.85 | 56.61 | 15.190 | 65.38 | 2.092 | ✅ PASS |
-| **`V2_PoolAndGrid`** *(Optimize)* | **196.13** *(+%62.5)* | **79.47** *(+%62.0)* | **10.609** *(-%40.0)* | **10.94** *(-%85.6)* | **0.530** *(-%75.5)* | ✅ PASS |
+| Konfigürasyon | Düşman | Ort. FPS | %1 Low FPS | CPU (ms) | p99 (ms) | GC (KB/kare) | 60 FPS & GC Eşiği |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`V0_NoPool`** *(Baseline)* | 1000 | 86.78 | 41.16 | 12.09 | 22.641 | 123.62 | ❌ FAIL |
+| **`V1_Original`** *(Orijinal)* | 1000 | 79.21 | 38.65 | 13.29 | 24.474 | 113.64 | ❌ FAIL |
+| **`V2_PoolAndGrid`** *(Optimize)* | 1000 | **130.60** | **61.36** | **8.28** | **15.383** | **10.96** | ✅ PASS |
+| **`V0_NoPool`** *(Baseline)* | 2000 | 36.93 | 20.23 | 27.77 | 44.786 | 221.15 | ❌ FAIL |
+| **`V1_Original`** *(Orijinal)* | 2000 | 38.67 | 22.79 | 26.34 | 39.494 | 210.90 | ❌ FAIL |
+| **`V2_PoolAndGrid`** *(Optimize)* | 2000 | **67.48** *(+%82.7)* | **28.86** *(+%42.7)* | **16.39** *(-%41.0)* | **25.636** *(-%42.8)* | **11.26** *(-%94.9)* | ⚡ Stres |
 
 Tüm ham veriler (`results/perf_raw_frames.csv`, `perf_micro_*.csv`), istatistiksel test sonuçları (`results/perf_stats_tests.csv`) ve 6 PNG grafik (`results/figures/`) repo içinde yer almaktadır.

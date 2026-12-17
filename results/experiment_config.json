@@ -5,9 +5,9 @@
         "V2_PoolAndGrid"
     ],
     "enemyCounts": [
-        100,
         300,
-        600
+        1000,
+        2000
     ],
     "seeds": [
         42,

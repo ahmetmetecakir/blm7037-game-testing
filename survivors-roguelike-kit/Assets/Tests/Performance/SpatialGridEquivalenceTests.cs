@@ -52,9 +52,9 @@ namespace GameTests.Performance
             _createdObjects.Clear();
         }
 
-        [TestCase(50, 42)]
-        [TestCase(300, 101)]
-        [TestCase(600, 202)]
+        [TestCase(300, 42)]
+        [TestCase(1000, 101)]
+        [TestCase(2000, 202)]
         public void SpatialGrid_ReturnsExactSameTop10Enemies_AsLinearScan(int enemyCount, int seed)
         {
             EnemySystem enemySystem = CreateEnemySystem();

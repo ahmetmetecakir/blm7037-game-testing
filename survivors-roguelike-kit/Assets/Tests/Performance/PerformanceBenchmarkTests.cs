@@ -52,7 +52,7 @@ namespace GameTests.Performance
             public readonly Camera Camera;
             public readonly EnemySystem EnemySystem;
             public readonly PoolRuntimeSO PoolRuntime;
-            public readonly List<BenchmarkEnemy> Enemies = new List<BenchmarkEnemy>(640);
+            public readonly List<BenchmarkEnemy> Enemies = new List<BenchmarkEnemy>(2048);
             public readonly List<GameObject> Prefabs = new List<GameObject>(4);
             public readonly Sprite SharedSprite;
             public readonly GameObject[][] RingBuffer;
@@ -134,7 +134,7 @@ namespace GameTests.Performance
         private const string KeyDamagePopup = "DamagePopup";
         private const string KeyExpOrb = "ExpOrb";
 
-        private static readonly int[] EnemyCounts = { 100, 300, 600 };
+        private static readonly int[] EnemyCounts = { 300, 1000, 2000 };
         private static readonly int[] Seeds = { 42, 101, 202 };
         private static readonly BenchmarkMode[] AllModes =
         {
@@ -242,14 +242,14 @@ namespace GameTests.Performance
         }
 
         [UnityTest, Category("RegressionGate")]
-        public IEnumerator RegressionGate_V2_600Enemies_Passes60FpsAndGcBudget()
+        public IEnumerator RegressionGate_V2_1000Enemies_Passes60FpsAndGcBudget()
         {
             var sampleBuffer = new List<FrameSample>(4096);
             var queryBuffer = new List<BaseEnemy>(16);
 
             yield return RunMacroScenario(
                 BenchmarkMode.V2_PoolAndGrid,
-                enemyCount: 600,
+                enemyCount: 1000,
                 seed: 42,
                 warmupSeconds: RegressionGateWarmupSeconds,
                 measureSeconds: RegressionGateMeasureSeconds,
@@ -280,14 +280,14 @@ namespace GameTests.Performance
         }
 
         [UnityTest, Category("RegressionGate")]
-        public IEnumerator RegressionGate_V0_600Enemies_DetectsBudgetBreach()
+        public IEnumerator RegressionGate_V0_1000Enemies_DetectsBudgetBreach()
         {
             var sampleBuffer = new List<FrameSample>(4096);
             var queryBuffer = new List<BaseEnemy>(16);
 
             yield return RunMacroScenario(
                 BenchmarkMode.V0_NoPool,
-                enemyCount: 600,
+                enemyCount: 1000,
                 seed: 42,
                 warmupSeconds: RegressionGateWarmupSeconds,
                 measureSeconds: RegressionGateMeasureSeconds,
@@ -310,11 +310,11 @@ namespace GameTests.Performance
             bool breachedBudget = p99Ms > RegressionBudgetP99Ms || meanGcKb > RegressionBudgetMeanGcKb;
             Assert.IsTrue(
                 breachedBudget,
-                $"Regression gate must detect a budget breach on unoptimized V0_NoPool at 600 enemies (p99={p99Ms:F3} ms, GC={meanGcKb:F2} KB/frame).");
+                $"Regression gate must detect a budget breach on unoptimized V0_NoPool at 1000 enemies (p99={p99Ms:F3} ms, GC={meanGcKb:F2} KB/frame).");
             Assert.Greater(
                 meanGcKb,
                 RegressionBudgetMeanGcKb,
-                $"V0_NoPool at 600 enemies must exceed the {RegressionBudgetMeanGcKb:F1} KB/frame GC budget, measured {meanGcKb:F2} KB/frame.");
+                $"V0_NoPool at 1000 enemies must exceed the {RegressionBudgetMeanGcKb:F1} KB/frame GC budget, measured {meanGcKb:F2} KB/frame.");
         }
 
         private static void ComputeP99AndMeanGcKb(List<FrameSample> samples, out double p99Ms, out double meanGcKb)
