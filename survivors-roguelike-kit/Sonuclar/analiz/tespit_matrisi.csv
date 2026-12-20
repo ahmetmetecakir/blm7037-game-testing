@@ -1,0 +1,9 @@
+hata,kisa_ad,alan,kirmizi_test_sayisi,kirmizi_testler,test_tespit,bot_ihlal_seed,bot_toplam_seed,bot_tespit,bot_kural,bot_ilk_ihlal_ort_sn,bot_ilk_ihlal_min_sn,bot_ilk_ihlal_maks_sn,davranis_degisimi,not
+h02,Oyuncu hızı çarpanı yarıya iniyor,hareket,0,,0,0,20,0,,,,,belirgin,"Hareket testlerinin eşiği (3 sn'de en az 0,5 birim) hâlâ geçiliyor; PlayMode fixture süresi 5,88 sn (diğer yeşil koşularda 4,06-4,36 sn): hareket testleri tek tek 0,45-0,46 sn sürdü (hareketi etkilemeyen H05 koşusunda 0,26 sn); testler koşulu daha geç sağlıyor ama geçiyor"
+h04,Düşman ölüm koşulu <= yerine <,hasar,1,Dusman_Oldurulunce_Oldurme_Sayaci_Bir_Artar,1,0,20,0,,,,,belirgin,Test düşmana tam canı kadar vuruyor; sınır değer hatası. Süre 5 sn bekleme üst sınırıyla sınırlı
+h05,Düşman saldırı bekleme süresi 10 kat kısa,hasar,0,,0,0,20,0,,,,,belirgin,"Çarpışma testi yalnızca canın azaldığını doğruluyor, hızını değil"
+h06,Öldürme sayacı artmak yerine azalıyor,skor,1,Dusman_Oldurulunce_Oldurme_Sayaci_Bir_Artar,1,20,20,1,sayac_azaldi,5.343,3.36,11.02,kural ihlali,Süre 5 sn bekleme üst sınırıyla sınırlı
+h08,Kristal toplama mesafesi 10 kat küçük,XP,1,Kristal_Toplaninca_XP_Beklenen_Kadar_Artar_Ve_Kristal_Kaybolur,1,0,20,0,,,,,gürültü içinde,EditMode 10/10 yeşil (doğrulandı); yalnızca PlayMode XP testi kırmızı
+h09,Mıknatıs menzili 10 kat küçük,XP,0,,0,0,20,0,,,,,gürültü içinde,XP testi IsMove'u doğrudan atadığı için mıknatıs menzili test edilmiyor
+h10,SaveAttributes Curse alanını kopyalamıyor,kayıt,1,Ozellikler_SaveGame_Ve_Json_Uzerinden_Gidis_Donus_Korunur,1,0,20,0,,,,,negatif kontrol,Mesaj hatalı alanın adını veriyor. Dondurmadan önce eklenen SaveAttributesTests sayesinde yakalandı
+h11,WriteToFile .tmp dosyasına yazıyor,kayıt,3,Dosyaya_Yazip_Okuyunca_Ayni_Icerik_Gelir; Dosya_Uzerinden_Kayit_Gidis_Donus_Tum_Alanlari_Korur; Dosya_Tasininca_Eski_Yer_Bosalir_Yeni_Yerde_Icerik_Ayni_Olur,1,0,20,0,,,,,negatif kontrol,3 EditMode testi kırmızı; PlayMode kayıt dosyasına dokunmuyor
