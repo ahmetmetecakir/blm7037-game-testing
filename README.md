@@ -68,8 +68,8 @@ blm7037-game-testing/
 │   └── surum.txt              # Botun CSV'ye yazdığı sürüm etiketi
 ├── scripts/                   # Tek komutluk test ve ölçüm betikleri
 ├── analysis/                  # AS2 veri işleme, istatistik ve grafikler
-├── results/                   # AS2 ham NUnit XML, kare bazlı CSV ve grafikler
-├── report/                    # Teknik rapor ve sunum dosyaları
+├── results/                   # AS2 kare bazlı CSV ve grafikler
+├── report/                    # Teknik rapor
 ├── TEAM_GUIDE.md              # Takım içi rehber
 ├── LICENSE                    # MIT Lisansı (orijinal atıf korunur)
 └── README.md
