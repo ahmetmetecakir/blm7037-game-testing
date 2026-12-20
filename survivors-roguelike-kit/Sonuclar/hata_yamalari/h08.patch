@@ -1,0 +1,22 @@
+diff --git a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/DropOut/IDropOut.cs b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/DropOut/IDropOut.cs
+index 9c867c9..88e72cf 100644
+--- a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/DropOut/IDropOut.cs
++++ b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/DropOut/IDropOut.cs
+@@ -44,7 +44,7 @@ namespace RGame.RoguelikeKit
+ 
+                 transform.position += dir * (Time.deltaTime * 5.5f);
+ 
+-                if (Vector3.Distance(mPlayerTransform.position, transform.position) < 0.1f)
++                if (Vector3.Distance(mPlayerTransform.position, transform.position) < 0.01f)
+                 {
+                     Do();
+                     
+diff --git a/survivors-roguelike-kit/surum.txt b/survivors-roguelike-kit/surum.txt
+index c7d8eb3..149bca4 100644
+--- a/survivors-roguelike-kit/surum.txt
++++ b/survivors-roguelike-kit/surum.txt
+@@ -1 +1 @@
+-baseline
+\ No newline at end of file
++h08
+\ No newline at end of file

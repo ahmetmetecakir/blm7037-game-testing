@@ -1,0 +1,22 @@
+diff --git a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/Weapon/BaseEnemyWeapon.cs b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/Weapon/BaseEnemyWeapon.cs
+index 93e98a5..749c027 100644
+--- a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/Weapon/BaseEnemyWeapon.cs
++++ b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/Weapon/BaseEnemyWeapon.cs
+@@ -35,7 +35,7 @@ namespace RGame.RoguelikeKit
+ 
+             if (_isPlayerInRange && _attackTimer <= 0f && _stat != null)
+             {
+-                _attackTimer = _stat.GetValue("AttackCD") * 0.01f;
++                _attackTimer = _stat.GetValue("AttackCD") * 0.001f;
+                 PerformAttack();
+             }
+         }
+diff --git a/survivors-roguelike-kit/surum.txt b/survivors-roguelike-kit/surum.txt
+index c7d8eb3..e2287d3 100644
+--- a/survivors-roguelike-kit/surum.txt
++++ b/survivors-roguelike-kit/surum.txt
+@@ -1 +1 @@
+-baseline
+\ No newline at end of file
++h05
+\ No newline at end of file

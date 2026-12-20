@@ -1,0 +1,22 @@
+diff --git a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Player/Movement/PlayerMovement.cs b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Player/Movement/PlayerMovement.cs
+index b3298c0..c48eb1c 100644
+--- a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Player/Movement/PlayerMovement.cs
++++ b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Player/Movement/PlayerMovement.cs
+@@ -43,7 +43,7 @@ namespace RGame.RoguelikeKit
+                 _player.MoveDirection = move;
+             }
+             
+-            _myRigidbody.linearVelocity = move * (stat.GetValue("MoveSpeed") * globalConfigSO.MoveSpeedBalanceFactor * 0.5f);
++            _myRigidbody.linearVelocity = move * (stat.GetValue("MoveSpeed") * globalConfigSO.MoveSpeedBalanceFactor * 0.25f);
+             
+             if (move.x != 0) transform.localScale = new Vector3(Mathf.Sign(move.x), 1, 1);
+         }
+diff --git a/survivors-roguelike-kit/surum.txt b/survivors-roguelike-kit/surum.txt
+index c7d8eb3..1ff7a43 100644
+--- a/survivors-roguelike-kit/surum.txt
++++ b/survivors-roguelike-kit/surum.txt
+@@ -1 +1 @@
+-baseline
+\ No newline at end of file
++h02
+\ No newline at end of file

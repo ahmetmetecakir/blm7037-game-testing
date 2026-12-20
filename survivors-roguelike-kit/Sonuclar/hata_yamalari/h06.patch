@@ -1,0 +1,22 @@
+diff --git a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/BaseEnemy.cs b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/BaseEnemy.cs
+index 8db9a85..470b2a3 100644
+--- a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/BaseEnemy.cs
++++ b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/BaseEnemy.cs
+@@ -99,7 +99,7 @@ namespace RGame.RoguelikeKit
+         {
+             OnDeath?.Invoke(this);
+             _isDead = false;
+-            _globalConfig.CurrentGetKill++;
++            _globalConfig.CurrentGetKill--;
+             _stat.ModifyValue("HP", MaxHP - _stat.GetValue("HP"));
+         }
+ 
+diff --git a/survivors-roguelike-kit/surum.txt b/survivors-roguelike-kit/surum.txt
+index c7d8eb3..64531cb 100644
+--- a/survivors-roguelike-kit/surum.txt
++++ b/survivors-roguelike-kit/surum.txt
+@@ -1 +1 @@
+-baseline
+\ No newline at end of file
++h06
+\ No newline at end of file

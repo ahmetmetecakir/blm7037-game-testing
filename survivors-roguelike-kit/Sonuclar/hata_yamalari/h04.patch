@@ -1,0 +1,22 @@
+diff --git a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/Hit/EnemyHit.cs b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/Hit/EnemyHit.cs
+index a0397a5..0417d14 100644
+--- a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/Hit/EnemyHit.cs
++++ b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/Game/Enemy/Hit/EnemyHit.cs
+@@ -47,7 +47,7 @@ namespace RGame.RoguelikeKit
+             var go = poolRuntimeSo.Request("DamagePopup");
+             go.GetComponent<DamagePopup>().Show(transform.position,damage);
+             
+-            if (_selfStat.GetValue("HP") <= 0)
++            if (_selfStat.GetValue("HP") < 0)
+             {
+                 _isDead = true;
+                 OnDeath?.Invoke();
+diff --git a/survivors-roguelike-kit/surum.txt b/survivors-roguelike-kit/surum.txt
+index c7d8eb3..8bda41d 100644
+--- a/survivors-roguelike-kit/surum.txt
++++ b/survivors-roguelike-kit/surum.txt
+@@ -1 +1 @@
+-baseline
+\ No newline at end of file
++h04
+\ No newline at end of file

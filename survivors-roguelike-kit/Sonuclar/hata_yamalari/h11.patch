@@ -1,0 +1,22 @@
+diff --git a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/System/Save/FileManager.cs b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/System/Save/FileManager.cs
+index 6b24b10..736ac61 100644
+--- a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/System/Save/FileManager.cs
++++ b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/System/Save/FileManager.cs
+@@ -16,7 +16,7 @@ namespace RGame.RoguelikeKit
+ 
+             try
+             {
+-                File.WriteAllText(fullPath, fileContents);
++                File.WriteAllText(fullPath + ".tmp", fileContents);
+                 return true;
+             }
+             catch (Exception e)
+diff --git a/survivors-roguelike-kit/surum.txt b/survivors-roguelike-kit/surum.txt
+index c7d8eb3..bc6730e 100644
+--- a/survivors-roguelike-kit/surum.txt
++++ b/survivors-roguelike-kit/surum.txt
+@@ -1 +1 @@
+-baseline
+\ No newline at end of file
++h11
+\ No newline at end of file

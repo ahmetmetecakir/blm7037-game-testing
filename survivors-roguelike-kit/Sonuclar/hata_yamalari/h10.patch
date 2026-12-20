@@ -1,0 +1,21 @@
+diff --git a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/System/Save/SaveGame.cs b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/System/Save/SaveGame.cs
+index e5806fb..ffa0152 100644
+--- a/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/System/Save/SaveGame.cs
++++ b/survivors-roguelike-kit/Assets/RGame/RoguelikeKit/Scripts/System/Save/SaveGame.cs
+@@ -63,7 +63,6 @@ namespace RGame.RoguelikeKit
+             Area = attributeSo.Area;
+             Duration = attributeSo.Duration;
+             Magnet = attributeSo.Magnet;
+-            Curse = attributeSo.Curse;
+             Growth = attributeSo.Growth;
+             Greed = attributeSo.Greed;
+             GoldCount = attributeSo.GoldCount;
+diff --git a/survivors-roguelike-kit/surum.txt b/survivors-roguelike-kit/surum.txt
+index c7d8eb3..53bd974 100644
+--- a/survivors-roguelike-kit/surum.txt
++++ b/survivors-roguelike-kit/surum.txt
+@@ -1 +1 @@
+-baseline
+\ No newline at end of file
++h10
+\ No newline at end of file
