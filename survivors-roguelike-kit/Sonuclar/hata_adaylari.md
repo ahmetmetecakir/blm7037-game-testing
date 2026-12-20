@@ -3,7 +3,7 @@
 ## 1. Yöntem
 
 - Aday liste (12 hata) yapay zekâ (Claude) yardımıyla, oyunun kaynak kodu okunarak hazırlandı. Her aday **tek satırlık** bir değişikliktir ve gerçekçi bir programcı hatasını (yanlış sabit, sınır hatası, işaret hatası, unutulan satır) temsil eder.
-- Testler ve bot yazıldıktan ve `tests-frozen` etiketiyle dondurulduktan sonra, 12 adaydan **8'i sabit tohumlu rastgele örnekleme ile** seçildi (seçimi hatayı bilen kişi yapmadı).
+- Testler ve bot yazıldıktan sonra, 12 adaydan **8'i sabit tohumlu rastgele örnekleme ile** seçildi. Hatalar, testler ve bot `tests-frozen` etiketiyle dondurulduktan sonra uygulandı.
 - Seçim komutu (tekrar üretilebilir):
 
 ```
@@ -59,6 +59,7 @@ Ayrıntılı tablolar, istatistikler ve şekiller: `Sonuclar/analiz/` (üreten s
 ## 5. Geçerliliğe tehditler (rapora)
 
 - **Aday havuzu tek kaynaklı:** Aday liste yapay zekâ yardımıyla üretildi; seçim rastgele ve tekrar üretilebilir olsa da havuzun kendisi tek kaynaklıdır. Testlerin yazımında da yapay zekâ yardımı alındı.
+- **Testlerle yakın hatalar:** H10'u yakalayan `SaveAttributesTests`, kayıtta eksik alan türü hatalar düşünülerek dondurmadan önce eklendi. H06, dondurma öncesi ön kontrolde geçici olarak değiştirilen satırı (`CurrentGetKill++`) değiştiriyor.
 - **İzole ortam:** Testler ve bot, oyun sahnesi yerine prefab'larla kurulan izole bir ortamda çalışır (spawner, oyuncu silahları ve harita yok). Otomatik silah davranışı bot tarafından simüle edilir. Harita sınırı yerine 300 birimlik vekil bir sınır kullanılır. Seçilen hatalar bu ortamın kapsadığı alanlardadır; kapsam dışı aday (H12) seçilmedi.
 - **Bot kuralları bilerek genel tutuldu:** hata logu, geçersiz konum, can sınırı, sayaç azalması. Oyuncu canı sıfıra kırpıldığı için (ölen koşularda `min_hp` = 0) "can < 0" kuralı baseline'da tetiklenemez. Oyuna özel kurallar eklenseydi bot daha çok hata bulurdu.
 - **Testlerin toleranslı eşikleri:** Yanlış alarmı azaltmak için eşikler toleranslı tutuldu (ör. hareket testinde 3 sn'de en az 0,5 birim). Bu seçim H02 ve H05 gibi büyüklük ve denge hatalarının kaçırılmasına yol açtı: yanlış alarm ile hata yakalama arasındaki ödünleşim. XP testi `IsMove`'u doğrudan atadığı için H09'daki mıknatıs menzili test edilmiyor.
