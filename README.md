@@ -23,15 +23,6 @@ Bu çalışmada açık kaynaklı bir Unity 2D survivors-like oyunu üzerinde iki
 
 ## 2. Araştırma Soruları
 
-1. **AS1 — İşlevsel Otomasyon vs. Manuel Baseline:**  
-   Unity Test Framework (EditMode & PlayMode) ile geliştirilen otomatik işlevsel test paketi (hareket, çarpışma/hasar, skor/XP, kayıt/yükleme), 8 kontrollü kusur (_seeded bugs_) ve hedef koddaki doğal kusurlar üzerinde manuel test baseline'ına kıyasla **doğru hata tespit oranı (TP/Recall)**, **yanlış alarm/kararsızlık (FP/Flakiness)** ve **yürütme süresi** açısından nasıl performans gösterir?
-2. **AS2 — Performans Optimizasyonu (V0 vs. V1 vs. V2):**  
-    Aynı sabit donanımda, artan düşman yükleri (**300, 1000, 2000 düşman**) ve sabit tohumlu tekrarlı koşumlar ($N = 3$, seed: `42, 101, 202`) altında üç mimari konfigürasyonun **ortalama FPS, %1 low FPS, frame-time (p50, p95, p99), Main Thread CPU süresi ve kare başına GC Allocation (KB/frame)** farkları:
-   - **V0 (Baseline):** Pooling kapalı (`Instantiate`/`Destroy`), Spatial Grid yok
-   - **V1 (Orijinal Kit):** Mevcut `PoolRuntimeSO` açık, `EnemySystem` lineer + `Sort()` ($O(N \log N)$)
-   - **V2 (Optimize):** İyileştirilmiş Pooling (`IPoolR` önbellekleme) + **Spatial Hash Grid** + Zero-Alloc en yakın düşman sorgusu
-     > > > > > > > origin/feat/perf-pooling-grid
-
 **AS1 (İşlevsel test):** Otomatik işlevsel test paketi (hareket, çarpışma/hasar, skor/XP, kayıt/yükleme), kontrollü hata enjeksiyonu altında referans yönteme (rastgele oynayan bot) göre hata tespiti, yanlış alarm ve süre açısından nasıl sonuç verir?
 
 **AS2 (Performans testi):** Artan düşman yüklerinde (300, 1000, 2000) ve üç sabit tohumda (42, 101, 202) aşağıdaki üç sürüm FPS, %1 low FPS, kare süresi (p50, p95, p99), CPU süresi ve kare başına GC yükü açısından nasıl farklılaşır; 60 FPS sınırını (p99 ≤ 16.67 ms) karşılar mı?
@@ -51,12 +42,18 @@ Bu çalışmada açık kaynaklı bir Unity 2D survivors-like oyunu üzerinde iki
 
 Hız, saldırı sıklığı ve mıknatıs menzilini bozan üç hatayı (H02, H05, H09) iki yöntem de kaçırdı.
 
-**AS2: p99 kare süresi ve ortalama FPS**
+**AS2: makro oyun döngüsü (1000 ve 2000 düşman)**
 
-| Düşman | V0                  | V1                  | V2                       |
-| ------ | ------------------- | ------------------- | ------------------------ |
-| 1000   | 22.64 ms / 86.8 FPS | 24.47 ms / 79.2 FPS | **15.38 ms / 130.6 FPS** |
-| 2000   | 44.79 ms / 36.9 FPS | 39.49 ms / 38.7 FPS | **25.64 ms / 67.5 FPS**  |
+| Konfigürasyon                             | Düşman |       Ort. FPS       |      %1 Low FPS      |       CPU (ms)       |       p99 (ms)        |     GC (KB/kare)     | 60 FPS Eşiği (p99 ≤ 16.67 ms) |
+| :---------------------------------------- | :----: | :------------------: | :------------------: | :------------------: | :-------------------: | :------------------: | :---------------------------: |
+| **`V0_NoPool`** _(Havuzsuz Alt Referans)_ |  1000  |        86.78         |        41.16         |        12.09         |        22.641         |        123.62        |            ❌ FAIL            |
+| **`V1_Original`** _(Orijinal — Baseline)_ |  1000  |        79.21         |        38.65         |        13.29         |        24.474         |        113.64        |            ❌ FAIL            |
+| **`V2_PoolAndGrid`** _(Optimize)_         |  1000  |      **130.60**      |      **61.36**       |       **8.28**       |      **15.383**       |      **10.96**       |            ✅ PASS            |
+| **`V0_NoPool`** _(Havuzsuz Alt Referans)_ |  2000  |        36.93         |        20.23         |        27.77         |        44.786         |        221.15        |            ❌ FAIL            |
+| **`V1_Original`** _(Orijinal — Baseline)_ |  2000  |        38.67         |        22.79         |        26.34         |        39.494         |        210.90        |            ❌ FAIL            |
+| **`V2_PoolAndGrid`** _(Optimize)_         |  2000  | **67.48** _(+%82.7)_ | **28.86** _(+%42.7)_ | **16.39** _(-%41.0)_ | **25.636** _(-%42.8)_ | **11.26** _(-%94.9)_ |           ❌ FAIL (stres yükü)            |
+
+_Yüzdeler V0'a göredir._
 
 1000 düşmanda p99 ≤ 16.67 ms sınırını yalnızca V2 karşıladı. 2000 düşmanda hiçbir sürüm karşılamadı. Ayrıntılar ve sınırlılıklar teknik rapordadır (`report/`).
 
@@ -94,8 +91,8 @@ blm7037-game-testing/
 
 ### AS1: işlevsel testler ve bot
 
-1. **Senaryo testleri:** Unity'de **Window → General → Test Runner** penceresini açın. `EditMode` ve `PlayMode` sekmelerinde **Run All**'a basın. Hatasız sürümde hepsi yeşil olmalıdır.
-2. **Rastgele bot:** `PlayMode` sekmesinde `RastgeleBotTestleri` sınıfını seçip **Run Selected**'a basın. Sınıf `[Explicit]` olduğu için Run All ile çalışmaz. 20 tohum yaklaşık 6 dakika sürer. Sonuçlar `SonucDosyalari/bot_sonuclari.csv` dosyasına eklenir; koşu sırasında bu dosyayı Excel'de açık tutmayın.
+1. **Senaryo testleri:** Unity'de **Window → General → Test Runner** penceresini açın. `EditMode` sekmesinde `GameTests.EditMode.dll`, `PlayMode` sekmesinde `GameTests.PlayMode.dll` satırını seçip **Run Selected**'a basın. Hatasız sürümde hepsi yeşil olmalıdır. `PlayMode` sekmesinde **Run All** kullanmayın; uzun süren AS2 ölçümlerini de başlatır.
+2. **Rastgele bot:** `PlayMode` sekmesinde `RastgeleBotTestleri` sınıfını ayrıca seçip **Run Selected**'a basın. Sınıf `[Explicit]` işaretlidir, yalnızca kendisi seçildiğinde çalışır. 20 tohum yaklaşık 6 dakika sürer. Sonuçlar `SonucDosyalari/bot_sonuclari.csv` dosyasına eklenir; koşu sırasında bu dosyayı Excel'de açık tutmayın.
 3. **Hatalı sürümler:** İlgili hata dalına geçip 1. ve 2. adımları yineleyin. Örnek:
 
    ```
@@ -114,9 +111,33 @@ Aday hata listesi ve seçim yöntemi `hata_adaylari.md`, donanım ve paket sür�
 
 ### AS2: performans testleri
 
-1. Ölçümler `scripts/run_perf_benchmarks.ps1` ile çalıştırılır (PowerShell).
-2. CSV dosyaları `analysis/analyze_performance.py` ile işlenir.
-3. Koşul: VSync kapalı, FPS sınırı yok, bilgisayar prize takılı. Her koşum 2 sn ısınma + 10 sn ölçümdür.
+`GameTests.Performance` derlemesi toplam **12 otomatik PlayMode testi** içerir: `BenchmarkSmoke` (1), `Equivalence` (6 — diferansiyel eşdeğerlik + `Return(null)`), `RegressionGate` (2 — canlı NUnit `60 FPS / p99 ≤ 16.67 ms` kapısı), `BenchmarkMicro` (2) ve `BenchmarkMacro` (1 — 27 koşum).
+
+1. Bu proje (`survivors-roguelike-kit`) açık bir Unity Editor penceresindeyse kapatın _(batchmode proje kilidi gerektirir)_ veya Unity Test Runner içinden çalıştırın.
+2. Yalnızca hızlı doğrulama kapısını (**9 test**, ~12 sn, mevcut CSV'lere dokunmaz) çalıştırmak için:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts/run_perf_benchmarks.ps1 -Category "Equivalence;BenchmarkSmoke;RegressionGate" -SkipAnalysis
+   ```
+3. Tüm 12 testi (eşdeğerlik, duman, regresyon kapısı, mikro ve 27 makro benchmark) + Python istatistiksel analiz ve 6 grafiği tek komutta çalıştırmak için:
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts/run_perf_benchmarks.ps1
+   ```
+4. Yalnızca mevcut ham CSV'lerden özet tabloları, Mann-Whitney U / Cliff's Delta testlerini ve grafikleri yeniden üretmek için:
+   ```bash
+   python analysis/analyze_performance.py
+   ```
+
+**Uyarı:** `BenchmarkMacro` ve `BenchmarkMicro` testleri `results/` altındaki CSV dosyalarını yeniden yazabilir. Raporda kullanılan veriler bu klasördedir.
+
+**Deney ortamı ve parametreler**
+
+- **Donanım Profili (`results/hardware_info.json`):** Windows 11 (`10.0.26300`), Intel Core i7-11800H @ 2.30 GHz (16 iş parçacığı), 32 GB RAM (`32509 MB`), NVIDIA GeForce RTX 3070 Laptop GPU (`8018 MB`), Direct3D11, Unity `6000.6.7f1` (`WindowsEditor`, Mono), `vSyncCount = 0`, `targetFrameRate = -1`.
+- **Deney Konfigürasyonu (`results/experiment_config.json`):**
+  - Konfigürasyonlar: `V0_NoPool`, `V1_Original`, `V2_PoolAndGrid`
+  - Yük Profilleri: `300`, `1000`, `2000` aktif düşman | Sabit Tohumlar: `42, 101, 202` ($N = 3$)
+  - Süre: `2.0 sn` warm-up + `10.0 sn` ölçüm | `queriesPerFrame = 12`, `poolBurstPerFrame = 40`, `spatialGridCellSize = 3.0`
+
+Tüm ham veriler (`results/perf_raw_frames.csv`, `perf_micro_*.csv`), istatistiksel test sonuçları (`results/perf_stats_tests.csv`) ve 6 PNG grafik (`results/figures/`) repo içinde yer almaktadır.
 
 ### Donanım
 
@@ -146,47 +167,3 @@ Aday hata listesi ve seçim yöntemi `hata_adaylari.md`, donanım ve paket sür�
 - DOTween (Demigiant) oyunla birlikte gelir ve kendi lisansına tabidir.
 - Geliştirme, analiz ve rapor yazımında yapay zekâ araçları kullanıldı (AS1: Claude; AS2: Google Antigravity üzerinde Gemini, MCP for Unity). Ayrıntılı beyan raporun Ek A bölümündedir.
 - Çalışmada insan katılımcı veya kişisel veri kullanılmadı.
-
-4. Oyunu denemek için `Assets/RGame/RoguelikeKit/Scenes/Initialization.unity` sahnesini açıp **Play**'e basın.
-5. Otomatik testleri çalıştırmak için Unity'de **Window → General → Test Runner** penceresini kullanın.
-
-### 4.2. Performans Test Otomasyonu ve Tek Komutla Tekrar Çalıştırma (Rol A)
-
-`GameTests.Performance` derlemesi toplam **12 otomatik PlayMode testi** içerir: `BenchmarkSmoke` (1), `Equivalence` (6 — diferansiyel eşdeğerlik + `Return(null)`), `RegressionGate` (2 — canlı NUnit `60 FPS / p99 ≤ 16.67 ms` kapısı), `BenchmarkMicro` (2) ve `BenchmarkMacro` (1 — 27 koşum).
-
-1. Bu proje (`survivors-roguelike-kit`) açık bir Unity Editor penceresindeyse kapatın _(batchmode proje kilidi gerektirir)_ veya Unity Test Runner içinden çalıştırın.
-2. Yalnızca hızlı doğrulama kapısını (**9 test**, ~12 sn, mevcut CSV'lere dokunmaz) çalıştırmak için:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts/run_perf_benchmarks.ps1 -Category "Equivalence;BenchmarkSmoke;RegressionGate" -SkipAnalysis
-   ```
-3. Tüm 12 testi (eşdeğerlik, duman, regresyon kapısı, mikro ve 27 makro benchmark) + Python istatistiksel analiz ve 6 grafiği tek komutta çalıştırmak için:
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File scripts/run_perf_benchmarks.ps1
-   ```
-4. Yalnızca mevcut ham CSV'lerden özet tabloları, Mann-Whitney U / Cliff's Delta testlerini ve grafikleri yeniden üretmek için:
-   ```bash
-   python analysis/analyze_performance.py
-   ```
-
-### 4.3. Sabit Deney Ortamı ve Parametreler
-
-- **Donanım Profili (`results/hardware_info.json`):** Windows 11 (`10.0.26300`), Intel Core i7-11800H @ 2.30 GHz (16 iş parçacığı), 32 GB RAM (`32509 MB`), NVIDIA GeForce RTX 3070 Laptop GPU (`8018 MB`), Direct3D11, Unity `6000.6.7f1` (`WindowsEditor`, Mono), `vSyncCount = 0`, `targetFrameRate = -1`.
-- **Deney Konfigürasyonu (`results/experiment_config.json`):**
-  - Konfigürasyonlar: `V0_NoPool`, `V1_Original`, `V2_PoolAndGrid`
-  - Yük Profilleri: `300`, `1000`, `2000` aktif düşman | Sabit Tohumlar: `42, 101, 202` ($N = 3$)
-  - Süre: `2.0 sn` warm-up + `10.0 sn` ölçüm | `queriesPerFrame = 12`, `poolBurstPerFrame = 40`, `spatialGridCellSize = 3.0`
-
----
-
-## 5. Özet Performans Sonuçları (1000 & 2000 Düşman — Makro Oyun Döngüsü)
-
-| Konfigürasyon                             | Düşman |       Ort. FPS       |      %1 Low FPS      |       CPU (ms)       |       p99 (ms)        |     GC (KB/kare)     | 60 FPS Eşiği (p99 ≤ 16.67 ms) |
-| :---------------------------------------- | :----: | :------------------: | :------------------: | :------------------: | :-------------------: | :------------------: | :---------------------------: |
-| **`V0_NoPool`** _(Havuzsuz Alt Referans)_ |  1000  |        86.78         |        41.16         |        12.09         |        22.641         |        123.62        |            ❌ FAIL            |
-| **`V1_Original`** _(Orijinal — Baseline)_ |  1000  |        79.21         |        38.65         |        13.29         |        24.474         |        113.64        |            ❌ FAIL            |
-| **`V2_PoolAndGrid`** _(Optimize)_         |  1000  |      **130.60**      |      **61.36**       |       **8.28**       |      **15.383**       |      **10.96**       |            ✅ PASS            |
-| **`V0_NoPool`** _(Havuzsuz Alt Referans)_ |  2000  |        36.93         |        20.23         |        27.77         |        44.786         |        221.15        |            ❌ FAIL            |
-| **`V1_Original`** _(Orijinal — Baseline)_ |  2000  |        38.67         |        22.79         |        26.34         |        39.494         |        210.90        |            ❌ FAIL            |
-| **`V2_PoolAndGrid`** _(Optimize)_         |  2000  | **67.48** _(+%82.7)_ | **28.86** _(+%42.7)_ | **16.39** _(-%41.0)_ | **25.636** _(-%42.8)_ | **11.26** _(-%94.9)_ |           ⚡ Stres            |
-
-Tüm ham veriler (`results/perf_raw_frames.csv`, `perf_micro_*.csv`), istatistiksel test sonuçları (`results/perf_stats_tests.csv`) ve 6 PNG grafik (`results/figures/`) repo içinde yer almaktadır.
