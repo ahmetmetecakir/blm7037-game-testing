@@ -57,7 +57,7 @@ blm7037-game-testing/
 5. Otomatik testleri çalıştırmak için Unity'de **Window → General → Test Runner** penceresini kullanın.
 
 ### 4.2. Performans Test Otomasyonu ve Tek Komutla Tekrar Çalıştırma (Rol A)
-`GameTests.Performance` derlemesi toplam **12 otomatik PlayMode testi** içerir: `BenchmarkSmoke` (1), `Equivalence` (6 — diferansiyel eşdeğerlik + `Return(null)`), `RegressionGate` (2 — canlı NUnit `p99 ≤ 16.67 ms` & `GC ≤ 20 KB` kapısı), `BenchmarkMicro` (2) ve `BenchmarkMacro` (1 — 27 koşum).
+`GameTests.Performance` derlemesi toplam **12 otomatik PlayMode testi** içerir: `BenchmarkSmoke` (1), `Equivalence` (6 — diferansiyel eşdeğerlik + `Return(null)`), `RegressionGate` (2 — canlı NUnit `60 FPS / p99 ≤ 16.67 ms` kapısı), `BenchmarkMicro` (2) ve `BenchmarkMacro` (1 — 27 koşum).
 
 1. Bu proje (`survivors-roguelike-kit`) açık bir Unity Editor penceresindeyse kapatın *(batchmode proje kilidi gerektirir)* veya Unity Test Runner içinden çalıştırın.
 2. Yalnızca hızlı doğrulama kapısını (**9 test**, ~12 sn, mevcut CSV'lere dokunmaz) çalıştırmak için:
@@ -84,13 +84,13 @@ blm7037-game-testing/
 
 ## 5. Özet Performans Sonuçları (1000 & 2000 Düşman — Makro Oyun Döngüsü)
 
-| Konfigürasyon | Düşman | Ort. FPS | %1 Low FPS | CPU (ms) | p99 (ms) | GC (KB/kare) | 60 FPS & GC Eşiği |
+| Konfigürasyon | Düşman | Ort. FPS | %1 Low FPS | CPU (ms) | p99 (ms) | GC (KB/kare) | 60 FPS Eşiği (p99 ≤ 16.67 ms) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **`V0_NoPool`** *(Baseline)* | 1000 | 86.78 | 41.16 | 12.09 | 22.641 | 123.62 | ❌ FAIL |
-| **`V1_Original`** *(Orijinal)* | 1000 | 79.21 | 38.65 | 13.29 | 24.474 | 113.64 | ❌ FAIL |
+| **`V0_NoPool`** *(Havuzsuz Alt Referans)* | 1000 | 86.78 | 41.16 | 12.09 | 22.641 | 123.62 | ❌ FAIL |
+| **`V1_Original`** *(Orijinal — Baseline)* | 1000 | 79.21 | 38.65 | 13.29 | 24.474 | 113.64 | ❌ FAIL |
 | **`V2_PoolAndGrid`** *(Optimize)* | 1000 | **130.60** | **61.36** | **8.28** | **15.383** | **10.96** | ✅ PASS |
-| **`V0_NoPool`** *(Baseline)* | 2000 | 36.93 | 20.23 | 27.77 | 44.786 | 221.15 | ❌ FAIL |
-| **`V1_Original`** *(Orijinal)* | 2000 | 38.67 | 22.79 | 26.34 | 39.494 | 210.90 | ❌ FAIL |
+| **`V0_NoPool`** *(Havuzsuz Alt Referans)* | 2000 | 36.93 | 20.23 | 27.77 | 44.786 | 221.15 | ❌ FAIL |
+| **`V1_Original`** *(Orijinal — Baseline)* | 2000 | 38.67 | 22.79 | 26.34 | 39.494 | 210.90 | ❌ FAIL |
 | **`V2_PoolAndGrid`** *(Optimize)* | 2000 | **67.48** *(+%82.7)* | **28.86** *(+%42.7)* | **16.39** *(-%41.0)* | **25.636** *(-%42.8)* | **11.26** *(-%94.9)* | ⚡ Stres |
 
 Tüm ham veriler (`results/perf_raw_frames.csv`, `perf_micro_*.csv`), istatistiksel test sonuçları (`results/perf_stats_tests.csv`) ve 6 PNG grafik (`results/figures/`) repo içinde yer almaktadır.
